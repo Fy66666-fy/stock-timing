@@ -1,0 +1,10 @@
+{
+  "name": "择时看板 · 模拟盘",
+  "short_name": "择时看板",
+  "description": "ETF 周频轮动模拟盘信号看板（测试用途，非投资建议）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0f172a",
+  "icons": []
+}
