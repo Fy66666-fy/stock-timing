@@ -1,71 +1,115 @@
 {
- "_generated": "2026-11-27 22:42:56",
+ "_generated": "2026-11-28 10:47:48",
  "_note": "公开版：仅信号与排序，不含账本资金/持仓成本",
  "as_of": "2026-11-27",
  "ranking": [
   {
-   "symbol": "sh588000",
-   "name": "科创50ETF",
-   "mom20": 17.83,
-   "accel5": 26.41
-  },
-  {
    "symbol": "sh512480",
    "name": "半导体ETF",
    "mom20": 6.39,
-   "accel5": 17.27
+   "accel5": 17.27,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh512880",
    "name": "证券ETF",
    "mom20": 4.57,
-   "accel5": 7.73
+   "accel5": 7.73,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh510050",
    "name": "上证50ETF",
    "mom20": 3.49,
-   "accel5": 2.41
+   "accel5": 2.41,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh510300",
    "name": "沪深300ETF",
    "mom20": 2.39,
-   "accel5": 6.22
+   "accel5": 6.22,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh512800",
    "name": "银行ETF",
    "mom20": 2.24,
-   "accel5": -6.83
+   "accel5": -6.83,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh510500",
    "name": "中证500ETF",
    "mom20": 1.57,
-   "accel5": 13.3
+   "accel5": 13.3,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sz159915",
    "name": "创业板ETF",
    "mom20": 1.48,
-   "accel5": 18.95
+   "accel5": 18.95,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh512690",
    "name": "酒ETF",
    "mom20": 1.16,
-   "accel5": -2.7
+   "accel5": -2.7,
+   "vetoes": [],
+   "buyable": true
+  },
+  {
+   "symbol": "sh588000",
+   "name": "科创50ETF",
+   "mom20": 0.41,
+   "accel5": 8.99,
+   "vetoes": [],
+   "buyable": true
   },
   {
    "symbol": "sh511010",
    "name": "国债ETF",
    "mom20": 0.13,
-   "accel5": -0.05
+   "accel5": -0.05,
+   "vetoes": [],
+   "buyable": true
   }
  ],
  "ranking_as_of": "2026-11-27",
- "ranking_note": "Sina 实时日K（本地刷新）",
+ "ranking_note": "Sina 实时日K + 分红后复权（引擎同口径 v21）+ floor/溢价闸门",
+ "model_top2": [
+  {
+   "symbol": "sh512480",
+   "name": "半导体ETF",
+   "mom20": 6.39
+  },
+  {
+   "symbol": "sh512880",
+   "name": "证券ETF",
+   "mom20": 4.57
+  }
+ ],
+ "gate_context": {
+  "idx_date": "2026-11-27",
+  "idx_close": 3606.49,
+  "ma60": 3755.86,
+  "gate": true,
+  "idx_ret_1d_pct": 3.73,
+  "surge_trigger": true,
+  "trigger_pct": 0.025,
+  "next_t1": "20261130",
+  "next_weekly": "20261130",
+  "response_note": "T+1(20261130) 即周度执行日：事件响应并入周度换仓（gate 周按半仓+防守资产配置，不单独放闸加仓）"
+ },
  "sentiment": {
   "date": "2026-11-06",
   "adv": "710",
@@ -95,7 +139,7 @@
   "score": "-0.43",
   "breadth_pct": "16.67"
  },
- "rule_version": 22,
+ "rule_version": 23,
  "gate": false,
  "action": "持有不动",
  "quotes": {
@@ -177,6 +221,10 @@
   },
   "sh511010": {
    "close": 141.301,
+   "date": "2026-11-27"
+  },
+  "sh000001": {
+   "close": 3606.487,
    "date": "2026-11-27"
   }
  }
