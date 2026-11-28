@@ -15,7 +15,7 @@ function render(d){
   $('asof').textContent = `信号日 ${d.as_of} ｜ 行情 ${d.ranking_as_of} ｜ 生成 ${d._generated}`;
   // 排序
   $('rdate').textContent = d.ranking_as_of||'—';
-  $('rank').innerHTML = d.ranking.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}<br><span style="color:var(--sub)">${x.symbol}</span></td>
+  $('rank').innerHTML = d.ranking.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}<br><span style="color:var(--sub)">${x.symbol}</span>${(x.vetoes&&x.vetoes.length)?`<br><span class="pill warn">${x.vetoes.join('；')}</span>`:''}${x.link_jump_note?`<br><span class="pill warn">${x.link_jump_note}</span>`:''}</td>
     <td class="${cls(x.mom20)}">${sgn(x.mom20)}%</td>
     <td class="${cls(x.accel5)}">${sgn(x.accel5)}%</td></tr>`).join('');
   $('rnote').textContent = d.ranking_note||'';
@@ -72,7 +72,7 @@ function renderBPoints(d){
   const b=parseFloat((d.sentiment||{}).breadth_pct);
   if(!isNaN(b) && b<20) items.push({t:'🛡️ 广度参考（普跌）',r:`市场广度 ${fmt(b,1)}%（<20%）。参考信息：日频广度对次日分隔力弱（EMO-01 已证伪），不进判定链。`});
   if(!isNaN(b) && b>80) items.push({t:'⚡ 广度参考（普涨）',r:`市场广度 ${fmt(b,1)}%（>80%）。参考信息：gate 周急涨日≥2.5% 触发 v23 放闸，否则模型于 ${g.next_weekly||'下周首日'} 换仓响应。`});
-  for(const x of top2) items.push({t:`关注 ${x.name} (${x.symbol})`,r:`引擎会买的 top2：20日动量 ${sgn(x.mom20)}%（分红复权口径，已过 floor/溢价闸门）。周度执行日 ${g.next_weekly||'—'} 开盘成交。`});
+  for(const x of top2) items.push({t:`关注 ${x.name} (${x.symbol})`,r:`引擎会买的 top2：20日动量 ${sgn(x.mom20)}%（分红复权口径，已过 floor/溢价闸门）。周度执行日 ${g.next_weekly||'—'} 开盘成交。${x.link_jump_note?'⚠️ '+x.link_jump_note:''}`});
   if(d.action&&d.action!=='持有不动') items.push({t:'最近账本动作',r:`${d.action}（截至 ${d.as_of}）`});
   $('bpoints').innerHTML = items.length ? items.map(x=>`<div class="bp"><div class="t">${x.t}</div><div class="r">${x.r}</div></div>`).join('') : '当前无规则触发的提示。';
   $('bpnote').textContent='以上为规则信号提示，不构成投资建议；实际下单由你自行决定。';
