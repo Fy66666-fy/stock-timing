@@ -19,6 +19,14 @@ function render(d){
     <td class="${cls(x.mom20)}">${sgn(x.mom20)}%</td>
     <td class="${cls(x.accel5)}">${sgn(x.accel5)}%</td></tr>`).join('');
   $('rnote').textContent = d.ranking_note||'';
+  const g=d.gate_context;
+  if(g){
+    $('gctx').style.display='block';
+    $('gctxline').textContent = `上证 ${fmt(g.idx_close)} / MA60 ${g.ma60??'—'} ｜ gate=${g.gate?'开(半仓)':'关(满仓)'} ｜ ${g.idx_date} 单日 ${sgn(g.idx_ret_1d_pct??0)}%`+
+      (g.surge_trigger?` ｜ ⚡急涨触发(≥${g.trigger_pct*100}%)`:'');
+    $('gctxresp').textContent = g.surge_trigger ? (g.response_note||'') :
+      `无急涨触发。周度执行日 ${g.next_weekly||'—'}｜T+1 ${g.next_t1||'—'}`;
+  }
 
   // 信号面板
   const st=d.sentiment||{}, ma=d.macro||{}, va=d.valuation||{}, ms=d.model_signal||{};
@@ -53,18 +61,18 @@ function drawChart(series){
     `<text x="6" y="144" font-size="10" fill="var(--sub)">${fmt(lo,0)}</text>`;
 }
 
-/* 买卖点：基于当前排序与持仓的规则提示。
-   - 若某持仓不在动量前2 → 提示"轮动调仓：卖出"
-   - 若动量前2不在持仓 → 提示"轮动调仓：买入"
-   - 若广度极低(<20%) → 提示"普跌：注意 gate 半仓"
-   - 若广度极高(>80%) → 提示"普涨：注意踏空风险"
-   仅提示，不自动执行。 */
+/* 买卖点：与 v22/v23 引擎语义同源（floor/溢价/gate/急涨触发，pwa_lib 同参）。 */
 function renderBPoints(d){
   const items=[];
+  const top2=d.model_top2 && d.model_top2.length ? d.model_top2 : (d.ranking||[]).slice(0,2);
+  const g=d.gate_context||{};
+  if(g.surge_trigger){
+    items.push({t:'⚡ v23 事件放闸',r:`${g.idx_date} 上证单日 ${sgn(g.idx_ret_1d_pct??0)}%（≥${g.trigger_pct*100}%）且 gate=${g.gate?'开':'关'}。${g.response_note||''} 放闸=加仓现有持仓至95%等分、不换标的。`});
+  }
   const b=parseFloat((d.sentiment||{}).breadth_pct);
-  if(!isNaN(b) && b<20) items.push({t:'🛡️ 普跌预警',r:`市场广度 ${fmt(b,1)}%（<20%）。v16 规则：上证<MA60 时权益半仓。当前 gate=${d.gate}。`});
-  if(!isNaN(b) && b>80) items.push({t:'⚡ 普涨提示',r:`市场广度 ${fmt(b,1)}%（>80%）。周频模型无法当日响应，注意踏空风险。`});
-  for(const x of (d.ranking||[]).slice(0,2)) items.push({t:`关注 ${x.name} (${x.symbol})`,r:`动量前2：20日动量 ${sgn(x.mom20)}%，加速度 ${sgn(x.accel5)}%。规则在周首交易日换仓。信号日 ${d.ranking_as_of}。`});
+  if(!isNaN(b) && b<20) items.push({t:'🛡️ 广度参考（普跌）',r:`市场广度 ${fmt(b,1)}%（<20%）。参考信息：日频广度对次日分隔力弱（EMO-01 已证伪），不进判定链。`});
+  if(!isNaN(b) && b>80) items.push({t:'⚡ 广度参考（普涨）',r:`市场广度 ${fmt(b,1)}%（>80%）。参考信息：gate 周急涨日≥2.5% 触发 v23 放闸，否则模型于 ${g.next_weekly||'下周首日'} 换仓响应。`});
+  for(const x of top2) items.push({t:`关注 ${x.name} (${x.symbol})`,r:`引擎会买的 top2：20日动量 ${sgn(x.mom20)}%（分红复权口径，已过 floor/溢价闸门）。周度执行日 ${g.next_weekly||'—'} 开盘成交。`});
   if(d.action&&d.action!=='持有不动') items.push({t:'最近账本动作',r:`${d.action}（截至 ${d.as_of}）`});
   $('bpoints').innerHTML = items.length ? items.map(x=>`<div class="bp"><div class="t">${x.t}</div><div class="r">${x.r}</div></div>`).join('') : '当前无规则触发的提示。';
   $('bpnote').textContent='以上为规则信号提示，不构成投资建议；实际下单由你自行决定。';
